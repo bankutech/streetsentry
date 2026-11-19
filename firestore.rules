@@ -1,0 +1,410 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Phase 3: Global Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'sagnikmitra1302@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOperator() {
+      return isAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'operator'
+      );
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUserPublic(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'role', 'department', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'role', 'department', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.role in ['citizen', 'operator', 'admin']
+        && data.department is string && data.department.size() <= 100
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivate(data) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminGrant(data) {
+      return data.keys().hasAll(['uid', 'grantedBy', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'grantedBy', 'createdAt'])
+        && isValidId(data.uid)
+        && isValidId(data.grantedBy)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidIncident(data) {
+      return data.keys().hasAll([
+          'id', 'reporterUid', 'reporterName', 'dataSource', 'damageClass', 'damageLabel',
+          'severity', 'confidence', 'latitude', 'longitude', 'ward', 'roadName', 'roadClass',
+          'description', 'imageUrl', 'imageHash', 'predictionSource', 'verificationStatus',
+          'resolutionStatus', 'priorityScore', 'isPublic', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'reporterUid', 'reporterName', 'dataSource', 'damageClass', 'damageLabel',
+          'severity', 'confidence', 'latitude', 'longitude', 'ward', 'roadName', 'roadClass',
+          'description', 'imageUrl', 'imageHash', 'predictionSource', 'verificationStatus',
+          'resolutionStatus', 'priorityScore', 'isPublic', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.reporterUid)
+        && data.reporterName is string && data.reporterName.size() >= 1 && data.reporterName.size() <= 100
+        && data.dataSource in ['user_submitted', 'demonstration']
+        && data.damageClass in ['D00', 'D10', 'D20', 'D40', 'D44', 'NONE']
+        && data.damageLabel is string && data.damageLabel.size() >= 2 && data.damageLabel.size() <= 80
+        && (data.severity is int || data.severity is float) && data.severity >= 1 && data.severity <= 5
+        && (data.confidence is int || data.confidence is float) && data.confidence >= 0 && data.confidence <= 1
+        && (data.latitude is int || data.latitude is float) && data.latitude >= -90 && data.latitude <= 90
+        && (data.longitude is int || data.longitude is float) && data.longitude >= -180 && data.longitude <= 180
+        && data.ward is string && data.ward.size() >= 1 && data.ward.size() <= 80
+        && data.roadName is string && data.roadName.size() >= 1 && data.roadName.size() <= 160
+        && data.roadClass in ['Arterial', 'Collector', 'Residential', 'Local']
+        && data.description is string && data.description.size() >= 3 && data.description.size() <= 1000
+        && data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 200000
+        && data.imageHash is string && data.imageHash.size() >= 4 && data.imageHash.size() <= 128
+        && data.predictionSource is string && data.predictionSource.size() >= 2 && data.predictionSource.size() <= 100
+        && data.verificationStatus in ['pending', 'verified', 'rejected']
+        && data.resolutionStatus in ['open', 'scheduled', 'in_progress', 'resolved']
+        && (data.priorityScore is int || data.priorityScore is float) && data.priorityScore >= 0 && data.priorityScore <= 100
+        && data.isPublic is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidHistoryEntry(data) {
+      return data.keys().hasAll(['id', 'incidentId', 'actorUid', 'actorName', 'action', 'previousStatus', 'newStatus', 'note', 'createdAt'])
+        && data.keys().hasOnly(['id', 'incidentId', 'actorUid', 'actorName', 'action', 'previousStatus', 'newStatus', 'note', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.incidentId)
+        && isValidId(data.actorUid)
+        && data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 100
+        && data.action is string && data.action.size() >= 2 && data.action.size() <= 64
+        && data.previousStatus is string && data.previousStatus.size() <= 40
+        && data.newStatus is string && data.newStatus.size() <= 40
+        && data.note is string && data.note.size() <= 500
+        && data.createdAt is timestamp;
+    }
+
+    function isValidPriorityConfig(data) {
+      return data.keys().hasAll([
+          'id', 'wSeverity', 'wRecurrence', 'wExposure', 'wConfidence', 'wAge',
+          'dbscanEpsMeters', 'dbscanMinPts', 'updatedBy', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'wSeverity', 'wRecurrence', 'wExposure', 'wConfidence', 'wAge',
+          'dbscanEpsMeters', 'dbscanMinPts', 'updatedBy', 'updatedAt'
+        ])
+        && data.id == 'prioritization'
+        && (data.wSeverity is int || data.wSeverity is float) && data.wSeverity >= 0 && data.wSeverity <= 1
+        && (data.wRecurrence is int || data.wRecurrence is float) && data.wRecurrence >= 0 && data.wRecurrence <= 1
+        && (data.wExposure is int || data.wExposure is float) && data.wExposure >= 0 && data.wExposure <= 1
+        && (data.wConfidence is int || data.wConfidence is float) && data.wConfidence >= 0 && data.wConfidence <= 1
+        && (data.wAge is int || data.wAge is float) && data.wAge >= 0 && data.wAge <= 1
+        && (data.dbscanEpsMeters is int || data.dbscanEpsMeters is float) && data.dbscanEpsMeters >= 20 && data.dbscanEpsMeters <= 2000
+        && (data.dbscanMinPts is int || data.dbscanMinPts is float) && data.dbscanMinPts >= 2 && data.dbscanMinPts <= 20
+        && isValidId(data.updatedBy)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['id', 'actorUid', 'actorName', 'action', 'targetType', 'targetId', 'summary', 'createdAt'])
+        && data.keys().hasOnly(['id', 'actorUid', 'actorName', 'action', 'targetType', 'targetId', 'summary', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.actorUid)
+        && data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 100
+        && data.action is string && data.action.size() >= 2 && data.action.size() <= 64
+        && data.targetType is string && data.targetType.size() >= 2 && data.targetType.size() <= 64
+        && data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 128
+        && data.summary is string && data.summary.size() >= 2 && data.summary.size() <= 500
+        && data.createdAt is timestamp;
+    }
+
+    function isValidExperimentRun(data) {
+      return data.keys().hasAll([
+          'id', 'modelName', 'architecture', 'datasetVersion', 'precision', 'recall',
+          'f1Score', 'map50', 'epochs', 'batchSize', 'learningRate', 'notes',
+          'isPublic', 'createdBy', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'modelName', 'architecture', 'datasetVersion', 'precision', 'recall',
+          'f1Score', 'map50', 'epochs', 'batchSize', 'learningRate', 'notes',
+          'isPublic', 'createdBy', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && data.modelName is string && data.modelName.size() >= 2 && data.modelName.size() <= 100
+        && data.architecture is string && data.architecture.size() >= 2 && data.architecture.size() <= 100
+        && data.datasetVersion is string && data.datasetVersion.size() >= 2 && data.datasetVersion.size() <= 80
+        && (data.precision is int || data.precision is float) && data.precision >= 0 && data.precision <= 1
+        && (data.recall is int || data.recall is float) && data.recall >= 0 && data.recall <= 1
+        && (data.f1Score is int || data.f1Score is float) && data.f1Score >= 0 && data.f1Score <= 1
+        && (data.map50 is int || data.map50 is float) && data.map50 >= 0 && data.map50 <= 1
+        && (data.epochs is int || data.epochs is float) && data.epochs >= 1 && data.epochs <= 1000
+        && (data.batchSize is int || data.batchSize is float) && data.batchSize >= 1 && data.batchSize <= 512
+        && (data.learningRate is int || data.learningRate is float) && data.learningRate > 0 && data.learningRate <= 1
+        && data.notes is string && data.notes.size() <= 600
+        && data.isPublic is bool
+        && isValidId(data.createdBy)
+        && data.createdAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // Connection test doc
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+    }
+
+    // Public non-PII user profiles
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isSignedIn();
+      allow list: if isSignedIn() && (resource.data.uid == request.auth.uid || isBootstrappedAdmin());
+      allow create: if isValidId(userId)
+        && isVerifiedUser()
+        && isOwner(userId)
+        && isValidUserPublic(incoming())
+        && incoming().uid == userId
+        && (incoming().role == 'citizen' || isBootstrappedAdmin())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isVerifiedUser()
+        && isValidUserPublic(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'department', 'updatedAt']))
+          || (isOwner(userId) && incoming().role == existing().role && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'department', 'updatedAt']))
+        );
+      allow delete: if false;
+
+      // Isolated PII subcollection
+      match /private/{docId} {
+        allow get: if isValidId(userId) && isValidId(docId) && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(docId)
+          && isVerifiedUser()
+          && isOwner(userId)
+          && docId == 'info'
+          && isValidUserPrivate(incoming())
+          && incoming().uid == userId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(docId)
+          && isVerifiedUser()
+          && isOwner(userId)
+          && docId == 'info'
+          && isValidUserPrivate(incoming())
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'updatedAt']);
+        allow delete: if false;
+      }
+    }
+
+    // Admin grant collection
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isAdmin()
+        && isValidAdminGrant(incoming())
+        && incoming().uid == userId
+        && incoming().grantedBy == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(userId) && isAdmin() && userId != request.auth.uid;
+    }
+
+    // Civic road damage incidents (non-PII)
+    match /incidents/{incidentId} {
+      allow get: if isValidId(incidentId) && (
+        resource.data.isPublic == true ||
+        (isSignedIn() && (resource.data.reporterUid == request.auth.uid || isAdmin()))
+      );
+      allow list: if resource.data.isPublic == true || (isSignedIn() && resource.data.reporterUid == request.auth.uid);
+      allow create: if isValidId(incidentId)
+        && isVerifiedUser()
+        && isValidIncident(incoming())
+        && incoming().id == incidentId
+        && (
+          incoming().reporterUid == request.auth.uid
+          || (isAdmin() && incoming().dataSource == 'demonstration')
+        )
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          (incoming().dataSource == 'user_submitted'
+            && incoming().verificationStatus == 'pending'
+            && incoming().resolutionStatus == 'open'
+            && incoming().isPublic == true)
+          || isAdmin()
+        );
+      allow update: if isValidId(incidentId)
+        && isVerifiedUser()
+        && isValidIncident(incoming())
+        && incoming().id == existing().id
+        && incoming().reporterUid == existing().reporterUid
+        && incoming().dataSource == existing().dataSource
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (existing().resolutionStatus != 'resolved' || isAdmin())
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'verificationStatus', 'resolutionStatus', 'severity', 'damageClass',
+            'damageLabel', 'priorityScore', 'updatedAt'
+          ]))
+          || (isOperator() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'verificationStatus', 'resolutionStatus', 'priorityScore', 'updatedAt'
+          ]))
+          || (existing().reporterUid == request.auth.uid
+            && existing().verificationStatus == 'pending'
+            && incoming().verificationStatus == 'pending'
+            && incoming().resolutionStatus == 'open'
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'description', 'roadName', 'ward', 'updatedAt'
+            ]))
+        );
+      allow delete: if isValidId(incidentId) && isAdmin();
+
+      // Master Gate subcollection: Incident review & status history
+      match /history/{historyId} {
+        allow get: if isValidId(incidentId) && isValidId(historyId)
+          && exists(/databases/$(database)/documents/incidents/$(incidentId))
+          && (
+            get(/databases/$(database)/documents/incidents/$(incidentId)).data.isPublic == true
+            || (isSignedIn() && (
+              get(/databases/$(database)/documents/incidents/$(incidentId)).data.reporterUid == request.auth.uid
+              || isAdmin()
+            ))
+          );
+        allow list: if isValidId(incidentId) && resource.data.incidentId == incidentId;
+        allow create: if isValidId(incidentId) && isValidId(historyId)
+          && isVerifiedUser()
+          && isValidHistoryEntry(incoming())
+          && incoming().id == historyId
+          && incoming().incidentId == incidentId
+          && incoming().actorUid == request.auth.uid
+          && incoming().createdAt == request.time
+          && (
+            (
+              exists(/databases/$(database)/documents/incidents/$(incidentId))
+              && (
+                isAdmin()
+                || isOperator()
+                || get(/databases/$(database)/documents/incidents/$(incidentId)).data.reporterUid == request.auth.uid
+              )
+            )
+            || (
+              existsAfter(/databases/$(database)/documents/incidents/$(incidentId))
+              && (
+                isAdmin()
+                || isOperator()
+                || getAfter(/databases/$(database)/documents/incidents/$(incidentId)).data.reporterUid == request.auth.uid
+              )
+            )
+          );
+        allow update, delete: if false;
+      }
+    }
+
+    // Prioritization & DBSCAN configuration
+    match /systemConfig/{configId} {
+      allow get: if isValidId(configId) && configId == 'prioritization';
+      allow list: if resource.data.id == 'prioritization';
+      allow create, update: if isValidId(configId)
+        && configId == 'prioritization'
+        && isAdmin()
+        && isValidPriorityConfig(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Append-only audit logs
+    match /auditLogs/{logId} {
+      allow get: if isValidId(logId) && isSignedIn() && (
+        resource.data.actorUid == request.auth.uid || isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.actorUid == request.auth.uid || isBootstrappedAdmin()
+      );
+      allow create: if isValidId(logId)
+        && isVerifiedUser()
+        && isValidAuditLog(incoming())
+        && incoming().id == logId
+        && incoming().actorUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && (isAdmin() || isOperator() || incoming().action == 'INCIDENT_SUBMITTED');
+      allow update, delete: if false;
+    }
+
+    // Experiment runs (ML evaluations)
+    match /experimentRuns/{runId} {
+      allow get: if isValidId(runId) && (resource.data.isPublic == true || isAdmin());
+      allow list: if resource.data.isPublic == true;
+      allow create: if isValidId(runId)
+        && isAdmin()
+        && isValidExperimentRun(incoming())
+        && incoming().id == runId
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(runId)
+        && isAdmin()
+        && isValidExperimentRun(incoming())
+        && incoming().id == existing().id
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['notes', 'isPublic']);
+      allow delete: if isValidId(runId) && isAdmin();
+    }
+  }
+}

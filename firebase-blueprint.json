@@ -1,0 +1,462 @@
+{
+  "entities": {
+    "UserPublicProfile": {
+      "title": "UserPublicProfile",
+      "description": "Non-PII public profile and RBAC role record for a StreetSentry user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "role": {
+          "type": "string",
+          "enum": ["citizen", "operator", "admin"]
+        },
+        "department": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "role", "department", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII record for authenticated user contact details.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "createdAt", "updatedAt"]
+    },
+    "AdminGrant": {
+      "title": "AdminGrant",
+      "description": "Explicit RBAC admin marker document.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "grantedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "grantedBy", "createdAt"]
+    },
+    "Incident": {
+      "title": "Incident",
+      "description": "Road damage incident record combining field observation, image analysis prediction, geospatial coordinates, and maintenance priority.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reporterUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reporterName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "dataSource": {
+          "type": "string",
+          "enum": ["user_submitted", "demonstration"]
+        },
+        "damageClass": {
+          "type": "string",
+          "enum": ["D00", "D10", "D20", "D40", "D44", "NONE"]
+        },
+        "damageLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "severity": {
+          "type": "number"
+        },
+        "confidence": {
+          "type": "number"
+        },
+        "latitude": {
+          "type": "number"
+        },
+        "longitude": {
+          "type": "number"
+        },
+        "ward": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "roadName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "roadClass": {
+          "type": "string",
+          "enum": ["Arterial", "Collector", "Residential", "Local"]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 1000
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200000
+        },
+        "imageHash": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 128
+        },
+        "predictionSource": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "verificationStatus": {
+          "type": "string",
+          "enum": ["pending", "verified", "rejected"]
+        },
+        "resolutionStatus": {
+          "type": "string",
+          "enum": ["open", "scheduled", "in_progress", "resolved"]
+        },
+        "priorityScore": {
+          "type": "number"
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "reporterUid",
+        "reporterName",
+        "dataSource",
+        "damageClass",
+        "damageLabel",
+        "severity",
+        "confidence",
+        "latitude",
+        "longitude",
+        "ward",
+        "roadName",
+        "roadClass",
+        "description",
+        "imageUrl",
+        "imageHash",
+        "predictionSource",
+        "verificationStatus",
+        "resolutionStatus",
+        "priorityScore",
+        "isPublic",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "IncidentHistoryEntry": {
+      "title": "IncidentHistoryEntry",
+      "description": "Immutable review and status transition event attached to a parent incident.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "incidentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "action": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "previousStatus": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "newStatus": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "incidentId", "actorUid", "actorName", "action", "previousStatus", "newStatus", "note", "createdAt"]
+    },
+    "PriorityConfig": {
+      "title": "PriorityConfig",
+      "description": "Configurable prioritization weights and DBSCAN spatial clustering parameters.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "enum": ["prioritization"]
+        },
+        "wSeverity": { "type": "number" },
+        "wRecurrence": { "type": "number" },
+        "wExposure": { "type": "number" },
+        "wConfidence": { "type": "number" },
+        "wAge": { "type": "number" },
+        "dbscanEpsMeters": { "type": "number" },
+        "dbscanMinPts": { "type": "number" },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "wSeverity",
+        "wRecurrence",
+        "wExposure",
+        "wConfidence",
+        "wAge",
+        "dbscanEpsMeters",
+        "dbscanMinPts",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Append-only operational audit record.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "action": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "targetType": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "targetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "actorUid", "actorName", "action", "targetType", "targetId", "summary", "createdAt"]
+    },
+    "ExperimentRun": {
+      "title": "ExperimentRun",
+      "description": "Documented ML model evaluation or clustering experiment benchmark run.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "modelName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "architecture": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "datasetVersion": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "precision": { "type": "number" },
+        "recall": { "type": "number" },
+        "f1Score": { "type": "number" },
+        "map50": { "type": "number" },
+        "epochs": { "type": "number" },
+        "batchSize": { "type": "number" },
+        "learningRate": { "type": "number" },
+        "notes": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "isPublic": { "type": "boolean" },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "modelName",
+        "architecture",
+        "datasetVersion",
+        "precision",
+        "recall",
+        "f1Score",
+        "map50",
+        "epochs",
+        "batchSize",
+        "learningRate",
+        "notes",
+        "isPublic",
+        "createdBy",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublicProfile" },
+      "description": "Public non-PII user profile and role metadata."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated PII storage accessible only to account owner or admin."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminGrant" },
+      "description": "Admin role grant documents."
+    },
+    "/incidents/{incidentId}": {
+      "schema": { "$ref": "#/entities/Incident" },
+      "description": "Road damage incidents with coordinates, damage prediction, verification status, and priority."
+    },
+    "/incidents/{incidentId}/history/{historyId}": {
+      "schema": { "$ref": "#/entities/IncidentHistoryEntry" },
+      "description": "Immutable review and status transition log for an incident."
+    },
+    "/systemConfig/{configId}": {
+      "schema": { "$ref": "#/entities/PriorityConfig" },
+      "description": "System-wide prioritization weights and DBSCAN parameters."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Append-only administrative and submission audit trail."
+    },
+    "/experimentRuns/{runId}": {
+      "schema": { "$ref": "#/entities/ExperimentRun" },
+      "description": "ML evaluation and dataset experiment records."
+    }
+  }
+}

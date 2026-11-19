@@ -1,0 +1,17 @@
+{
+  "short_name": "StreetSentry",
+  "name": "StreetSentry · Municipal Pavement Damage Intelligence",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#fcfbf8",
+  "theme_color": "#f5efe2",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "description": "Research-oriented road infrastructure damage intelligence, geospatial DBSCAN hotspot clustering, and explainable maintenance prioritization platform."
+}
