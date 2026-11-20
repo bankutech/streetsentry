@@ -1,12 +1,10 @@
 @import "tailwindcss";
 
 @theme {
-  --font-heading: "Syne", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Fraunces", Georgia, serif;
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --color-obsidian: #0A0A0C;
-  --color-alabaster: #F4F3EF;
-  --color-burnt-orange: #E65A28;
 }
 
 @layer base {
@@ -15,61 +13,22 @@
   }
 
   body {
-    font-family: var(--font-body);
-    background-color: #0A0A0C;
-    color: #F4F3EF;
-    overflow-x: hidden;
+    font-family: var(--font-sans);
+    background-color: #fbf9f4;
+    color: #1c1917;
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-heading);
-    letter-spacing: -0.02em;
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
   }
 
-  .font-mono, [data-mono], .tabular-nums {
-    font-family: var(--font-mono);
+  .font-editorial {
+    font-family: var(--font-serif);
+  }
+
+  .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    *, ::before, ::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
-    }
-  }
-}
-
-/* Subtle SVG grain overlay on obsidian background surfaces */
-.bg-grain {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.04'/%3E%3C/svg%3E");
-}
-
-/* 1px Hairline borders */
-.hairline-border {
-  border-width: 1px;
-  border-color: rgba(255, 255, 255, 0.1);
-}
-
-.hairline-b {
-  border-bottom-width: 1px;
-  border-bottom-color: rgba(255, 255, 255, 0.1);
-}
-
-.hairline-t {
-  border-top-width: 1px;
-  border-top-color: rgba(255, 255, 255, 0.1);
-}
-
-.hairline-r {
-  border-right-width: 1px;
-  border-right-color: rgba(255, 255, 255, 0.1);
-}
-
-.hairline-l {
-  border-left-width: 1px;
-  border-left-color: rgba(255, 255, 255, 0.1);
 }
 
 @layer components {
