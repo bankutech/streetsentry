@@ -1,0 +1,9 @@
+# Exclude third-party skill boilerplate, AI Studio artifacts, screenshots, and sample images
+.agents/
+.aistudio/
+.antigravity/
+public/
+src/assets/images/
+*.png
+*.jpg
+*.jpeg

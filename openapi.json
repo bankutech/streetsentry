@@ -1,0 +1,249 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "StreetSentry Municipal Pavement Intelligence API",
+    "version": "1.0.0",
+    "description": "Standardized RESTful APIs for RDD2022 pavement distress classification, metric-projected DBSCAN hotspot clustering, IRC standards search, and maintenance prioritization."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Local / Staging Municipal Node"
+    }
+  ],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "Deep service health check & system diagnostics",
+        "responses": {
+          "200": {
+            "description": "System operational and healthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string" },
+                    "service": { "type": "string" },
+                    "uptimeSeconds": { "type": "integer" },
+                    "diagnostics": { "type": "object" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/upload-image": {
+      "post": {
+        "summary": "Upload and validate field road survey image (magic-byte checked)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "image": { "type": "string", "format": "binary" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Image successfully validated and stored" },
+          "400": { "description": "Invalid format or file signature mismatch" }
+        }
+      }
+    },
+    "/api/analyze-damage": {
+      "post": {
+        "summary": "Analyze pavement distress using multimodal Gemini Vision",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "imageBase64": { "type": "string" },
+                  "mimeType": { "type": "string" },
+                  "imagePath": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "RDD2022 distress catalog, bounding boxes, severity, and repair volume" },
+          "400": { "description": "Malformed request or invalid image binary" }
+        }
+      }
+    },
+    "/api/analytics/run": {
+      "post": {
+        "summary": "Execute end-to-end data science pipeline (Wrangling, DBSCAN, Prioritization)",
+        "responses": {
+          "200": { "description": "Full reproducible computational analytics payload" }
+        }
+      }
+    },
+    "/api/search-standards": {
+      "get": {
+        "summary": "Search Indian Roads Congress (IRC) pavement engineering standards (Query parameter mode)",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "damageClass",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "ward",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Matching IRC / ASTM specifications and citations" }
+        }
+      },
+      "post": {
+        "summary": "Search Indian Roads Congress (IRC) pavement engineering standards (JSON body mode)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "query": { "type": "string" },
+                  "damageClass": { "type": "string" },
+                  "ward": { "type": "string" }
+                },
+                "required": ["query"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Matching IRC / ASTM specifications and citations" }
+        }
+      }
+    },
+    "/api/v1/roads": {
+      "get": {
+        "summary": "List monitored arterial corridors and geometric metadata",
+        "responses": {
+          "200": { "description": "List of municipal corridors" }
+        }
+      }
+    },
+    "/api/v1/roads/{id}/digital-twin": {
+      "get": {
+        "summary": "Retrieve complete 3D cutaway and defect payload for corridor",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Corridor digital twin layers, defects, and telemetry stream" }
+        }
+      }
+    },
+    "/api/v1/defects": {
+      "get": {
+        "summary": "Query mapped surface anomalies with RDD2022 filters",
+        "parameters": [
+          { "name": "damage_class", "in": "query", "schema": { "type": "string" } },
+          { "name": "min_severity", "in": "query", "schema": { "type": "integer" } },
+          { "name": "verified", "in": "query", "schema": { "type": "boolean" } }
+        ],
+        "responses": {
+          "200": { "description": "Filtered pavement distress records" }
+        }
+      }
+    },
+    "/api/v1/defects/{id}/verify": {
+      "post": {
+        "summary": "Municipal engineer inspection verification",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": { "type": "string", "enum": ["verified", "rejected"] },
+                  "notes": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Updated defect verification status" }
+        }
+      }
+    },
+    "/api/v1/simulations/scenarios/run": {
+      "post": {
+        "summary": "Launch kinematic avoidance / crash test scenario",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "speed_kmh": { "type": "number" },
+                  "strategy": { "type": "string" },
+                  "weather": { "type": "string" },
+                  "traffic": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Kinematic avoidance outcome and comparative scenario matrix" }
+        }
+      }
+    },
+    "/api/v1/reports/corridors/{id}/audit": {
+      "get": {
+        "summary": "Comprehensive PCI and IRI pavement engineering audit export",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "format", "in": "query", "schema": { "type": "string", "enum": ["json", "csv"] } }
+        ],
+        "responses": {
+          "200": { "description": "Pavement Condition Index audit report in JSON or CSV format" }
+        }
+      }
+    },
+    "/api/v1/traffic/summary": {
+      "get": {
+        "summary": "Rolling 1-min & 5-min vehicle flow aggregations (real + simulated)",
+        "responses": {
+          "200": { "description": "Aggregated traffic flow, speed, and congestion index" }
+        }
+      }
+    }
+  }
+}

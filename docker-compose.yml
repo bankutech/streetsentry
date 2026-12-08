@@ -1,0 +1,74 @@
+version: '3.8'
+
+services:
+  streetsentry:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: streetsentry_civic_platform
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - NODE_ENV=production
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - VITE_GOOGLE_MAPS_API_KEY=${VITE_GOOGLE_MAPS_API_KEY}
+      - DATABASE_URL=postgresql://streetsentry_admin:sentry_spatial_2026@postgres:5432/streetsentry_db
+      - REDIS_URL=redis://redis:6379
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - streetsentry_uploads:/app/uploads
+    networks:
+      - streetsentry_net
+
+  postgres:
+    image: postgis/postgis:16-3.4-alpine
+    container_name: streetsentry_postgis
+    environment:
+      POSTGRES_DB: streetsentry_db
+      POSTGRES_USER: streetsentry_admin
+      POSTGRES_PASSWORD: sentry_spatial_2026
+    ports:
+      - "5432:5432"
+    volumes:
+      - streetsentry_pgdata:/var/lib/postgresql/data
+      - ./infrastructure/postgres/init_postgis.sql:/docker-entrypoint-initdb.d/init_postgis.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U streetsentry_admin -d streetsentry_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - streetsentry_net
+
+  redis:
+    image: redis:7-alpine
+    container_name: streetsentry_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - streetsentry_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - streetsentry_net
+
+volumes:
+  streetsentry_uploads:
+    driver: local
+  streetsentry_pgdata:
+    driver: local
+  streetsentry_redisdata:
+    driver: local
+
+networks:
+  streetsentry_net:
+    driver: bridge

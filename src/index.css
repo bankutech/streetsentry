@@ -1,0 +1,380 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Fraunces", Georgia, serif;
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #fbf9f4;
+    color: #1c1917;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+
+  .font-editorial {
+    font-family: var(--font-serif);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  /* Crisp Architectural Civic Cards & Surfaces (Zero Drop Shadows, Clean Blueprint Geometry) */
+  .studio-card {
+    background: #fcfbf8;
+    border: 1px solid #dcd5c7;
+    border-radius: 2px;
+  }
+
+  .studio-subcard {
+    background: #f7f4ec;
+    border: 1px solid #e5ded0;
+    border-radius: 2px;
+  }
+
+  .canva-docket {
+    background: #fcfbf8;
+    border: 1px solid #ded5c2;
+    border-radius: 2px;
+    position: relative;
+  }
+
+  /* Flat Architectural Polaroid */
+  .canva-polaroid {
+    background: #fcfbf8;
+    padding: 10px 10px 18px 10px;
+    border-radius: 1px;
+    border: 1px solid #dcd5c7;
+    position: relative;
+  }
+
+  .canva-stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    padding: 0.2rem 0.55rem;
+    border-radius: 1px;
+    border-width: 1.5px;
+    border-style: dashed;
+  }
+
+  /* Washi Tape Accents */
+  .canva-tape {
+    position: absolute;
+    top: -9px;
+    left: 28px;
+    width: 64px;
+    height: 18px;
+    background: rgba(226, 218, 198, 0.75);
+    border: 1px solid rgba(198, 188, 166, 0.5);
+    border-radius: 1px;
+    transform: rotate(-1.5deg);
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .canva-tape-ochre {
+    position: absolute;
+    top: -8px;
+    right: 32px;
+    width: 72px;
+    height: 19px;
+    background: rgba(243, 232, 203, 0.82);
+    border: 1px solid rgba(214, 196, 150, 0.55);
+    border-radius: 1px;
+    transform: rotate(2deg);
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .canva-tape-sage {
+    position: absolute;
+    bottom: -8px;
+    left: 36px;
+    width: 68px;
+    height: 18px;
+    background: rgba(218, 228, 220, 0.8);
+    border: 1px solid rgba(178, 196, 182, 0.5);
+    border-radius: 1px;
+    transform: rotate(-1.2deg);
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .canva-pin {
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 11px;
+    height: 11px;
+    border-radius: 0;
+    background: #ca8a04;
+    border: 1px solid #713f12;
+    z-index: 20;
+    pointer-events: none;
+  }
+
+  /* Realistic Torn Paper Yellow Heading Effect (Zero drop-shadows) */
+  .canva-highlight {
+    position: relative;
+    display: inline-block;
+    padding: 0.12em 0.58em 0.16em 0.58em;
+    margin: -0.08em 0.12em;
+    color: #1c1917;
+    font-weight: 500;
+    z-index: 1;
+    transform: rotate(-0.85deg);
+    transform-origin: center center;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  .canva-highlight::before {
+    content: '';
+    position: absolute;
+    inset: -2px -6px -3px -6px;
+    background:
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 3px,
+        rgba(255, 255, 255, 0.14) 3px,
+        rgba(255, 255, 255, 0.14) 5px
+      ),
+      linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.88) 0%,
+        rgba(255, 255, 255, 0.3) 2.5%,
+        transparent 6%,
+        transparent 94%,
+        rgba(255, 255, 255, 0.3) 97.5%,
+        rgba(255, 255, 255, 0.92) 100%
+      ),
+      linear-gradient(
+        176deg,
+        #fef9c3 0%,
+        #fef08a 20%,
+        #fde047 65%,
+        #eab308 100%
+      );
+    clip-path: polygon(
+      0% 8%,
+      1.8% 2.5%,
+      4.5% 6%,
+      8.5% 1.5%,
+      14% 5%,
+      21% 1%,
+      30% 4%,
+      41% 1%,
+      52% 3.5%,
+      63% 0.8%,
+      74% 3.8%,
+      84% 1.2%,
+      92% 4%,
+      97.5% 1.5%,
+      100% 7%,
+      98.2% 16%,
+      99.8% 25%,
+      97.5% 36%,
+      99.5% 47%,
+      97.8% 58%,
+      100% 70%,
+      98% 81%,
+      99.6% 91%,
+      97.5% 97%,
+      93% 96%,
+      83% 99.2%,
+      72% 96.5%,
+      61% 99.6%,
+      49% 97%,
+      37% 99.8%,
+      26% 97.2%,
+      15% 99.4%,
+      6% 96.5%,
+      0.5% 93%,
+      2% 83%,
+      0.4% 72%,
+      2.4% 61%,
+      0.6% 49%,
+      2.6% 38%,
+      0.8% 26%,
+      2.2% 16%
+    );
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  /* Sonar Ripple & Beacon Rings */
+  @keyframes sonar-wave {
+    0% {
+      transform: scale(0.9);
+      opacity: 0.85;
+    }
+    100% {
+      transform: scale(2.6);
+      opacity: 0;
+    }
+  }
+
+  .beacon-sonar {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .beacon-sonar::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 9999px;
+    border: 1.5px solid currentColor;
+    animation: sonar-wave 2.2s cubic-bezier(0, 0.2, 0.8, 1) infinite;
+    pointer-events: none;
+  }
+
+  /* Computer Vision / LiDAR Scanline Sweep Effect */
+  @keyframes scanline-sweep {
+    0% {
+      top: 2%;
+      opacity: 0.9;
+    }
+    50% {
+      top: 96%;
+      opacity: 0.95;
+    }
+    100% {
+      top: 2%;
+      opacity: 0.9;
+    }
+  }
+
+  .scanner-overlay {
+    position: relative;
+    overflow: hidden;
+  }
+  .scanner-overlay::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent 0%, rgba(16, 185, 129, 0.75) 20%, rgba(59, 130, 246, 0.9) 50%, rgba(16, 185, 129, 0.75) 80%, transparent 100%);
+    box-shadow: 0 0 8px rgba(59, 130, 246, 0.6), 0 0 16px rgba(16, 185, 129, 0.4);
+    animation: scanline-sweep 3.6s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 25;
+  }
+
+  .canva-folder-tab {
+    position: absolute;
+    top: -24px;
+    left: 18px;
+    background: #f4ecdc;
+    border: 1px solid #ded5c2;
+    border-bottom: none;
+    padding: 3px 14px 2px 14px;
+    border-radius: 2px 2px 0 0;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: #574d3c;
+  }
+
+  .studio-input {
+    background: #fcfbf8;
+    border: 1px solid #dcd5c7;
+    border-radius: 2px;
+    color: #1c1917;
+    transition: border-color 0.15s ease;
+  }
+  .studio-input:focus {
+    outline: none;
+    border-color: #1c1917;
+  }
+
+  .studio-btn-primary {
+    background: #1c1917;
+    color: #fcfbf8;
+    font-weight: 600;
+    border-radius: 2px;
+    border: 1px solid #1c1917;
+    transition: background-color 0.15s ease;
+  }
+  .studio-btn-primary:hover {
+    background: #292524;
+    border-color: #292524;
+  }
+
+  .studio-btn-accent {
+    background: #1e3a5f;
+    color: #fcfbf8;
+    font-weight: 600;
+    border-radius: 2px;
+    border: 1px solid #172c48;
+    transition: background-color 0.15s ease;
+  }
+  .studio-btn-accent:hover {
+    background: #172c48;
+  }
+
+  .studio-btn-secondary {
+    background: #fcfbf8;
+    border: 1px solid #dcd5c7;
+    color: #292524;
+    font-weight: 600;
+    border-radius: 2px;
+    transition: background-color 0.15s ease;
+  }
+  .studio-btn-secondary:hover {
+    background: #f7f4ec;
+    border-color: #cac1b0;
+  }
+
+  /* Accessibility: Prefers-Reduced-Motion Standard (WCAG 2.1 Criteria 2.3.3) */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+
+    .canva-highlight {
+      animation: none !important;
+      transform: none !important;
+    }
+
+    .beacon-sonar::before {
+      animation: none !important;
+      opacity: 0.5 !important;
+    }
+
+    .scanner-overlay::after {
+      display: none !important;
+    }
+  }
+}
+

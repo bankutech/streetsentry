@@ -1,0 +1,11 @@
+{
+  "rawCount": 22,
+  "validatedCount": 20,
+  "droppedOutliers": 1,
+  "droppedDuplicates": 1,
+  "imputedFields": 3,
+  "dbscanClusters": 8,
+  "dbscanNoisePoints": 1,
+  "meanSeverity": 3.5,
+  "meanConfidence": 0.84
+}

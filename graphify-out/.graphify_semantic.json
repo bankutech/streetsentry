@@ -1,0 +1,417 @@
+{
+  "nodes": [
+    {
+      "id": "readme_streetsentry_overview",
+      "label": "StreetSentry Platform Overview (README)",
+      "file_type": "document",
+      "source_file": "C:\\Users\\Sagni\\antigravity\\streetsentry\\README.md",
+      "source_location": "L1-45",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "rationale": "Combines citizen road-damage photography, server-side Gemini Vision RDD2022 classification, reproducible Raw->Processed->Validated wrangling, metric-projected DBSCAN clustering, and transparent 5-factor maintenance prioritization."
+    },
+    {
+      "id": "readme_environment_config",
+      "label": "Environment Variables & Local Scripts",
+      "file_type": "document",
+      "source_file": "C:\\Users\\Sagni\\antigravity\\streetsentry\\README.md",
+      "source_location": "L13-41",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "docs_academic_project_report_abstract",
+      "label": "StreetSentry Academic Research Specification",
+      "file_type": "document",
+      "source_file": "C:\\Users\\Sagni\\antigravity\\streetsentry\\docs\\ACADEMIC_PROJECT_REPORT.md",
+      "source_location": "L1-87",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "rationale": "Reframes 311 citizen pothole complaints as an auditable geospatial data science and decision-support pipeline mitigating unstructured text, GPS duplicates, and FIFO triage."
+    },
+    {
+      "id": "docs_academic_project_report_rdd2022_taxonomy",
+      "label": "RDD2022 Damage Taxonomy (D00/D10/D20/D40/D44)",
+      "file_type": "concept",
+      "source_file": "C:\\Users\\Sagni\\antigravity\\streetsentry\\docs\\ACADEMIC_PROJECT_REPORT.md",
+      "source_location": "L82, L293-297",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "rationale": "Standardizes pavement distress classification across 47,420 benchmark images using sequence-aware 70/15/15 corridor splits to prevent dashcam frame leakage."
+    },
+    {
+      "id": "docs_academic_project_report_wrangling_pipeline",
+      "label": "Data Wrangling & Cleaning Pipeline (Unit 2)",
+      "file_type": "concept",
+      "source_file": "C:\\Users\\Sagni\\antigravity\\streetsentry\\docs\\ACADEMIC_PROJECT_REPORT.md",
+      "source_location": "L313-322, L410-422",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "rationale": "Cleans 22 raw demonstration survey records into 20 validated records by dropping Null-Island (0,0) outliers, <5m Haversine duplicates, and imputing out-of-bounds severity/NaN confidence without mutating raw CSVs."
+    },
+    {
+      "id": "docs_academic_project_report_metric_dbscan",
+      "label": "Tangent-Plane Metric-Projected DBSCAN",
+      "file_type": "concept",
+      "source_file": "C:\\Users\\Sagni\\antigravity\\streetsentry\\docs\\ACADEMIC_PROJECT_REPORT.md",
+      "source_location": "L365-377, L426-429",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "rationale": "Projects WGS-84 coordinates into local physical meters (R=6,371,000m) instead of clustering raw lat/lng degrees, avoiding cos(lat) east-west distortion while sweeping epsilon=220m."
+    },
+    {
+      "id": "docs_academic_project_report_priority_formula",
+      "label": "5-Factor Maintenance Priority Model",
+      "file_type": "concept",
+      "source_file": "C:\\Users\\Sagni\\antigravity\\streetsentry\\docs\\ACADEMIC_PROJECT_REPORT.md",
+      "source_location": "L380-393",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "rationale": "Transparent weighted sum P = 100*(w1*S + w2*R + w3*E + w4*C + w5*T) replaces opaque ML scoring; resolved/rejected items drop to a 0.15 baseline so closed items do not crowd active hazards."
+    },
+    {
+      "id": "docs_academic_project_report_vision_pipeline",
+      "label": "Server-Side Gemini Vision Inspection",
+      "file_type": "concept",
+      "source_file": "C:\\Users\\Sagni\\antigravity\\streetsentry\\docs\\ACADEMIC_PROJECT_REPORT.md",
+      "source_location": "L250-273, L350-362",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "rationale": "Routes uploaded photos strictly server-side through /api/upload-image (magic-byte + 5MB + SHA-256) and /api/analyze-damage with constrained JSON responseSchema so GEMINI_API_KEY stays off clients."
+    },
+    {
+      "id": "docs_review_phase_1_overview",
+      "label": "Phase 1 Shell & Foundation Review",
+      "file_type": "document",
+      "source_file": "C:\\Users\\Sagni\\antigravity\\streetsentry\\docs\\review\\phase-1.md",
+      "source_location": "L1-53",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "rationale": "Audited the 9-route CommandShellNav, Obsidian #0A0A0C / burnt orange #E65A28 palette, prefers-reduced-motion accessibility in OverviewBentoGrid, /health endpoint, and Docker Compose PostGIS+Redis services."
+    },
+    {
+      "id": "index_app_shell_entry",
+      "label": "Vite SPA Entry & Font/Theme Shell (index.html)",
+      "file_type": "document",
+      "source_file": "C:\\Users\\Sagni\\antigravity\\streetsentry\\index.html",
+      "source_location": "L1-34",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "rationale": "Loads Fraunces, DM Sans, Plus Jakarta Sans, and JetBrains Mono fonts and mounts /src/main.tsx on bg-[#fcfbf8] editorial light body styling."
+    },
+    {
+      "id": "security_spec_data_invariants",
+      "label": "Eight-Pillars Firestore Data Invariants",
+      "file_type": "document",
+      "source_file": "C:\\Users\\Sagni\\antigravity\\streetsentry\\security_spec.md",
+      "source_location": "L1-10",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "rationale": "Enforces verified email identity binding, no self-assigned admin roles, PII isolation under /users/{uid}/private/info, terminal resolved state locks, and immutable history/auditLogs."
+    },
+    {
+      "id": "security_spec_dirty_dozen",
+      "label": "Dirty Dozen Adversarial Security Payloads",
+      "file_type": "concept",
+      "source_file": "C:\\Users\\Sagni\\antigravity\\streetsentry\\security_spec.md",
+      "source_location": "L12-24",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "rationale": "Defines 12 explicit attack vectors (privilege escalation, ghost field injection, PII reads, timestamp forgery, coordinate poisoning, orphaned history) that must yield PERMISSION_DENIED."
+    }
+  ],
+  "edges": [
+    {
+      "source": "readme_streetsentry_overview",
+      "target": "docs_academic_project_report_abstract",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\Sagni\\antigravity\\streetsentry\\README.md",
+      "source_location": "L45",
+      "weight": 1.0
+    },
+    {
+      "source": "readme_environment_config",
+      "target": "scripts_run_tests",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\Sagni\\antigravity\\streetsentry\\README.md",
+      "source_location": "L28",
+      "weight": 1.0
+    },
+    {
+      "source": "readme_environment_config",
+      "target": "scripts_ds_pipeline_run_pipeline",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\Sagni\\antigravity\\streetsentry\\README.md",
+      "source_location": "L31",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_academic_project_report_abstract",
+      "target": "src_datascience_ndarray_ndarray",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\Sagni\\antigravity\\streetsentry\\docs\\ACADEMIC_PROJECT_REPORT.md",
+      "source_location": "L105",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_academic_project_report_wrangling_pipeline",
+      "target": "src_datascience_dataframe",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\Sagni\\antigravity\\streetsentry\\docs\\ACADEMIC_PROJECT_REPORT.md",
+      "source_location": "L106, L315",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_academic_project_report_wrangling_pipeline",
+      "target": "scripts_ds_pipeline_run_pipeline",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\Sagni\\antigravity\\streetsentry\\docs\\ACADEMIC_PROJECT_REPORT.md",
+      "source_location": "L315, L410",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_academic_project_report_metric_dbscan",
+      "target": "src_datascience_geospatial_rundbscan",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\Sagni\\antigravity\\streetsentry\\docs\\ACADEMIC_PROJECT_REPORT.md",
+      "source_location": "L107, L428",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_academic_project_report_metric_dbscan",
+      "target": "src_datascience_geospatial_runepsilonsweep",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\Sagni\\antigravity\\streetsentry\\docs\\ACADEMIC_PROJECT_REPORT.md",
+      "source_location": "L428",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_academic_project_report_priority_formula",
+      "target": "src_datascience_prioritization_computeprioritybreakdowns",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\Sagni\\antigravity\\streetsentry\\docs\\ACADEMIC_PROJECT_REPORT.md",
+      "source_location": "L107, L382",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_academic_project_report_rdd2022_taxonomy",
+      "target": "src_datascience_rdd2022_rdd2022_specification",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\Sagni\\antigravity\\streetsentry\\docs\\ACADEMIC_PROJECT_REPORT.md",
+      "source_location": "L107",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_academic_project_report_abstract",
+      "target": "src_components_charts",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\Sagni\\antigravity\\streetsentry\\docs\\ACADEMIC_PROJECT_REPORT.md",
+      "source_location": "L107, L337",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_academic_project_report_vision_pipeline",
+      "target": "server",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\Sagni\\antigravity\\streetsentry\\docs\\ACADEMIC_PROJECT_REPORT.md",
+      "source_location": "L126-129, L353",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_review_phase_1_overview",
+      "target": "src_components_commandshellnav",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\Sagni\\antigravity\\streetsentry\\docs\\review\\phase-1.md",
+      "source_location": "L29",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_review_phase_1_overview",
+      "target": "src_components_overviewbentogrid",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\Sagni\\antigravity\\streetsentry\\docs\\review\\phase-1.md",
+      "source_location": "L23, L29",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_review_phase_1_overview",
+      "target": "src_components_phaseplaceholder",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\Sagni\\antigravity\\streetsentry\\docs\\review\\phase-1.md",
+      "source_location": "L11, L29",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_review_phase_1_overview",
+      "target": "server",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\Sagni\\antigravity\\streetsentry\\docs\\review\\phase-1.md",
+      "source_location": "L37",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_review_phase_1_overview",
+      "target": "index_app_shell_entry",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\Sagni\\antigravity\\streetsentry\\docs\\review\\phase-1.md",
+      "source_location": "L21",
+      "weight": 1.0
+    },
+    {
+      "source": "index_app_shell_entry",
+      "target": "src_main",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\Sagni\\antigravity\\streetsentry\\index.html",
+      "source_location": "L32",
+      "weight": 1.0
+    },
+    {
+      "source": "security_spec_data_invariants",
+      "target": "security_spec_dirty_dozen",
+      "relation": "conceptually_related_to",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\Sagni\\antigravity\\streetsentry\\security_spec.md",
+      "source_location": "L1-24",
+      "weight": 1.0
+    },
+    {
+      "source": "security_spec_dirty_dozen",
+      "target": "firestore_rules_test_dirty_dozen_cases",
+      "relation": "conceptually_related_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "C:\\Users\\Sagni\\antigravity\\streetsentry\\security_spec.md",
+      "source_location": "L12-24",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_academic_project_report_abstract",
+      "target": "security_spec_data_invariants",
+      "relation": "conceptually_related_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "C:\\Users\\Sagni\\antigravity\\streetsentry\\docs\\ACADEMIC_PROJECT_REPORT.md",
+      "source_location": "L399-403",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_review_phase_1_overview",
+      "target": "readme_streetsentry_overview",
+      "relation": "conceptually_related_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.75,
+      "source_file": "C:\\Users\\Sagni\\antigravity\\streetsentry\\docs\\review\\phase-1.md",
+      "source_location": "L10-21",
+      "weight": 1.0
+    }
+  ],
+  "hyperedges": [
+    {
+      "id": "streetsentry_data_science_pipeline",
+      "label": "StreetSentry Units 1-3 Data Science & Geospatial Pipeline",
+      "nodes": [
+        "src_datascience_ndarray",
+        "src_datascience_dataframe",
+        "src_datascience_geospatial",
+        "src_datascience_prioritization",
+        "src_datascience_rdd2022",
+        "scripts_ds_pipeline"
+      ],
+      "relation": "participate_in",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\Sagni\\antigravity\\streetsentry\\docs\\ACADEMIC_PROJECT_REPORT.md"
+    },
+    {
+      "id": "phase_1_command_shell_foundation",
+      "label": "Phase 1 Obsidian Command Shell & Health Architecture",
+      "nodes": [
+        "src_components_commandshellnav",
+        "src_components_overviewbentogrid",
+        "src_components_phaseplaceholder",
+        "server",
+        "docs_review_phase_1_overview"
+      ],
+      "relation": "implement",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "C:\\Users\\Sagni\\antigravity\\streetsentry\\docs\\review\\phase-1.md"
+    },
+    {
+      "id": "eight_pillars_firestore_security_spec",
+      "label": "Phase 0 Eight-Pillars Firestore Security & Dirty Dozen Tests",
+      "nodes": [
+        "security_spec_data_invariants",
+        "security_spec_dirty_dozen",
+        "firestore_rules_test_dirty_dozen_cases"
+      ],
+      "relation": "form",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "C:\\Users\\Sagni\\antigravity\\streetsentry\\security_spec.md"
+    }
+  ],
+  "input_tokens": 6800,
+  "output_tokens": 2100
+}
